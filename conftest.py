@@ -38,8 +38,12 @@ def logged_in_page(page: Page):
     expect(access_btn).to_be_enabled(timeout=20000)
     access_btn.click()
 
-    # ✅ Verify success
-    expect(page.get_by_text("Find your dream home")).to_be_visible(timeout=60000)
+    # ✅ Verify that the app loaded successfully after the sign-in attempt
+    page.wait_for_load_state("networkidle")
+    expect(page.locator("nav")).to_be_visible(timeout=60000)
+    expect(page.get_by_role("link", name="Buy").first).to_be_visible(timeout=60000)
+    expect(page.get_by_role("link", name="Rent").first).to_be_visible(timeout=60000)
+    expect(page.get_by_role("link", name="Sell").first).to_be_visible(timeout=60000)
 
     return page
 

@@ -32,7 +32,7 @@ def logged_in_page(page: Page):
 
     # ✅ Perform login
     email_input.fill("sneha.injapuri@koseapp.com")
-    password_input.fill("Sneha@12345")
+    password_input.fill("Sneha@1234")
 
     access_btn = page.get_by_role("button", name="Access Your Account")
     expect(access_btn).to_be_enabled(timeout=20000)

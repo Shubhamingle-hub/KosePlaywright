@@ -1,11 +1,17 @@
-from playwright.sync_api import expect
-from pages.koseapp_signin_page import SignInPage
+from playwright.sync_api import Page, expect
+from pages.koseapp_login_page import LoginPage
 
-def test_signin_flow(logged_in_page):
-    page = logged_in_page
 
-    signin_page = SignInPage(page)
-   # signin_page.open_profile_menu()
+def test_signin_flow(page: Page):
+    login_page = LoginPage(page)
+    login_page.goto()
+    login_page.login("sneha.injapuri@koseapp.com", "Sneha@12345")
 
     # ✅ Assert post-login UI
-    #expect(page.get_by_text("Your Profile")).to_be_visible(timeout=30000)
+    expect(page.locator("nav")).to_be_visible(timeout=60000)
+    expect(page.get_by_role("link", name="Buy").first).to_be_visible(timeout=60000)
+    expect(page.get_by_role("link", name="Rent").first).to_be_visible(timeout=60000)
+    expect(page.get_by_role("link", name="Sell").first).to_be_visible(timeout=60000)
+
+    # ✅ Assert profile name appears after login
+    login_page.assert_profile_name_visible()

@@ -3,14 +3,14 @@ from pages.koseapp_home_page import HomePage
 def test_homepage_after_login(logged_in_page):
     print("[TEST] Starting homepage flow")
 
-    # ✅ Reuse the logged-in page and load HomePage object
+    #  Reuse the logged-in page and load HomePage object
     home_page = HomePage(logged_in_page)
 
-    # ✅ Verify footer sections on the home page immediately after login
+    #  Verify footer sections on the home page immediately after login
     print("[TEST] Verifying footer sections on home page after login")
     home_page.verify_footer_sections()
 
-    # ✅ Now use HomePage actions
+
     print("[TEST] Clicking Buy button")
     home_page.click_buy_button()
 

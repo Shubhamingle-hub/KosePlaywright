@@ -1,15 +1,11 @@
 import re
 from playwright.sync_api import expect
-
-
-BASE = "https://dev.koseapp.com/"
-EMAIL = "sneha.injapuri@koseapp.com"
-PASSWORD = "Sneha@12345"
+from config import TEST_URL, EMAIL, PASSWORD
 
 
 def test_appointments_quick(page):
     page.set_viewport_size({"width": 1400, "height": 900})
-    page.goto(BASE)
+    page.goto(TEST_URL)
 
     # 1) Open Sign In
     page.get_by_role("button", name="Sign In").click()

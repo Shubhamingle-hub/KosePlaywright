@@ -1,15 +1,16 @@
 import re
 from playwright.sync_api import Page, expect
+from config import TEST_URL, EMAIL, PASSWORD
 
 
 def test_example(page: Page) -> None:
-    page.goto("https://test.koseapp.com/")
+    page.goto(TEST_URL)
     #page.locator("div").filter(has_text=re.compile(r"^BuyRentHome loansSign In$")).locator("div").click()
     page.get_by_role("button", name="Sign In").click()
     page.get_by_role("textbox", name="Email").click()
-    page.get_by_role("textbox", name="Email").fill("sneha.injapuri@koseapp.com")
+    page.get_by_role("textbox", name="Email").fill(EMAIL)
     page.get_by_role("textbox", name="Password").click()
-    page.get_by_role("textbox", name="Password").fill("Sneha@1234")
+    page.get_by_role("textbox", name="Password").fill(PASSWORD)
     page.get_by_role("button", name="Access Your Account").click()
     page.wait_for_timeout(8000)
 

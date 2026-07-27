@@ -1,13 +1,18 @@
 import re
 import pytest
 from playwright.sync_api import Page, expect
+from config import TEST_URL, EMAIL, PASSWORD
+
+@pytest.fixture
+def base_url() -> str:
+    return TEST_URL
 
 @pytest.fixture
 def logged_in_page(page: Page):
     """Stable Login Fixture"""
 
     page.set_viewport_size({"width": 1500, "height": 900})
-    page.goto("https://dev.koseapp.com/")
+    page.goto(TEST_URL)
     page.wait_for_load_state("domcontentloaded")
 
     # ✅ Click Sign In from menu cluster (proven working locator)
@@ -31,8 +36,8 @@ def logged_in_page(page: Page):
     expect(email_input).to_be_visible(timeout=40000)
 
     # ✅ Perform login
-    email_input.fill("sneha.injapuri@koseapp.com")
-    password_input.fill("Sneha@1234")
+    email_input.fill(EMAIL)
+    password_input.fill(PASSWORD)
 
     access_btn = page.get_by_role("button", name="Access Your Account")
     expect(access_btn).to_be_enabled(timeout=20000)

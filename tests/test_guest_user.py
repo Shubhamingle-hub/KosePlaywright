@@ -1,6 +1,7 @@
 import pytest
 from playwright.sync_api import Page, expect
 from pages.koseapp_guest_user_page import GuestUserPage
+from config import TEST_URL
 
 
 @pytest.fixture
@@ -10,7 +11,7 @@ def guest_user_page(page: Page):
     page.set_viewport_size({"width": 1500, "height": 900})
     
     print("[FIXTURE] Navigating to home page as guest user")
-    page.goto("https://test.koseapp.com/")
+    page.goto(TEST_URL)
     
     print("[FIXTURE] Waiting for home page to load")
     page.wait_for_load_state("domcontentloaded")

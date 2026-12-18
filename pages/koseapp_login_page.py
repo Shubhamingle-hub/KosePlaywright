@@ -9,13 +9,12 @@ class LoginPage:
         self.signin_button = page.get_by_role("button", name=re.compile(r"Sign In", re.I)).first
         self.email_input = page.locator("input[type='email'], input[placeholder='Email'], input[name='email']").first
         self.password_input = page.locator("input[type='password'], input[placeholder='Password'], input[name='password']").first
-        self.accessyouraccount_button = page.get_by_role("button", name=re.compile(r"Access Your Account", re.I)).first
-        self.profile_button = page.locator(
-            "button:has-text('Sneha injapuri'), "
-            "button:has-text('Sneha'), "
-            "button:has-text('My Account'), "
-            "button[aria-haspopup='menu'], "
-            "text=Sneha injapuri, text=Sneha"
+        self.accessyouraccount_button = page.get_by_role(
+            "button",
+            name=re.compile(r"Access Your Account|Continue with Email", re.I),
+        ).first
+        self.profile_button = page.get_by_role(
+            "button", name=re.compile(r"Sneha|My Account", re.I)
         ).first
 
     def goto(self):

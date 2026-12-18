@@ -13,7 +13,9 @@ def test_appointments_quick(page):
     # 2) Login
     page.get_by_placeholder("Email").fill(EMAIL)
     page.get_by_placeholder("Password").fill(PASSWORD)
-    page.get_by_role("button", name="Access Your Account").click()
+    page.get_by_role(
+        "button", name=re.compile(r"Access Your Account|Continue with Email", re.I)
+    ).click()
 
     # 3) Verify login by checking main nav
     page.wait_for_load_state("networkidle")
@@ -41,7 +43,7 @@ def test_appointments_quick(page):
             appt.click()
     else:
         # fallback: navigate directly
-        page.goto(BASE + "profile/appointments")
+        page.goto(TEST_URL.rstrip("/") + "/profile/appointments")
 
     # wait for appointments content
     try:

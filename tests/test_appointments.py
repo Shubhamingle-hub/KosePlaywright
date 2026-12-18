@@ -1,25 +1,20 @@
 from pages.koseapp_appointments_page import AppointmentsPage
 
 
-def test_verify_appointments_statuses(logged_in_page):
+def test_verify_appointments_statuses(logged_in_page, base_url):
     page = logged_in_page
-    appts = AppointmentsPage(page)
-
-    print("[TEST] Navigating to Appointments")
+    appts = AppointmentsPage(page, base_url)
     appts.goto_appointments()
-
-    print("[TEST] Verifying appointment statuses (Pending/Missed/Cancelled/Completed)")
     results = appts.verify_statuses()
-    print(f"[TEST] Appointment status summary: {results}")
+    for status, count in results.items():
+        assert count > 0, f"Expected seeded appointment data for status {status}, found {count}"
 
 
-def test_verify_appointment_types(logged_in_page):
+def test_verify_appointment_types(logged_in_page, base_url):
     page = logged_in_page
-    appts = AppointmentsPage(page)
-
-    print("[TEST] Navigating to Appointments for type checks")
+    appts = AppointmentsPage(page, base_url)
     appts.goto_appointments()
-
-    print("[TEST] Verifying In-Person and Video/Virtual appointment types")
     types = appts.verify_appointment_types()
-    print(f"[TEST] Appointment types summary: {types}")
+    assert types["In-Person"] + types["Video"] + types["Virtual"] > 0, (
+        f"Expected appointment cards with a recognized type, found {types}"
+    )

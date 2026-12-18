@@ -4,14 +4,19 @@ from config import TEST_URL, EMAIL, PASSWORD
 
 
 def test_example(page: Page) -> None:
-    page.goto(TEST_URL)
-    #page.locator("div").filter(has_text=re.compile(r"^BuyRentHome loansSign In$")).locator("div").click()
-    page.get_by_role("button", name="Sign In").click()
-    page.get_by_role("textbox", name="Email").click()
-    page.get_by_role("textbox", name="Email").fill(EMAIL)
-    page.get_by_role("textbox", name="Password").click()
-    page.get_by_role("textbox", name="Password").fill(PASSWORD)
-    page.get_by_role("button", name="Access Your Account").click()
+    page.goto(TEST_URL.rstrip("/") + "/signin")
+    page.wait_for_load_state("domcontentloaded")
+
+    email_input = page.locator("input[type='email'], input[placeholder='Email ID']").first
+    password_input = page.locator("input[type='password'], input[placeholder='Password']").first
+    expect(email_input).to_be_visible(timeout=40000)
+    expect(password_input).to_be_visible(timeout=40000)
+
+    email_input.fill(EMAIL)
+    password_input.fill(PASSWORD)
+    page.get_by_role(
+        "button", name=re.compile(r"Access Your Account|Continue with Email", re.I)
+    ).first.evaluate("(button) => button.click()")
     page.wait_for_timeout(8000)
 
 # def test_google_signin(page: Page) -> None:

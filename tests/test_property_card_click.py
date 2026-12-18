@@ -16,7 +16,10 @@ def test_property_card_click_scenarios(page):
         signin_button.click()
         page.get_by_placeholder("Email").fill(EMAIL)
         page.get_by_placeholder("Password").fill(PASSWORD)
-        page.get_by_role("button", name=re.compile(r"Access Your Account", re.I)).click()
+        page.get_by_role(
+            "button",
+            name=re.compile(r"Access Your Account|Continue with Email", re.I),
+        ).click()
         page.wait_for_load_state("networkidle")
 
     prop_page = PropertyCardPage(page)

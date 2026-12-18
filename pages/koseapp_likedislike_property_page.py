@@ -1,55 +1,62 @@
+import re
 from playwright.sync_api import expect, Page
 
 
 class LikedislikePropertyPage:
-    def __init__(self, page: Page):
+    def __init__(self, page: Page, base_url: str):
         self.page = page
-        self.recommended_list_link = page.get_by_role("link", name="See all recommended listings")
+        self.base_url = base_url.rstrip("/")
+        self.property_cards = page.locator("div.cursor-pointer.font-poppins")
 
-        # Target buttons inside recommendation cards only
-        self.first_like_button = page.locator("div.flex.absolute.top-2 .mr-2").first
-        self.second_like_button = page.locator("div.flex.absolute.top-2 .mr-2").nth(1)
-        self.third_dislike_button = page.locator("div.flex.absolute.top-2 .mr-2").nth(2)
+    def open_property_search(self):
+        self.page.goto(
+            f"{self.base_url}/propertysearch?location=Dallas%2C%20TX&type=Buy",
+            wait_until="domcontentloaded",
+        )
+        expect(self.property_cards.first).to_be_visible(timeout=45000)
 
-        # Profile button - stable selector (avoid dynamic radix IDs)
-        self.profile_logo = page.locator("button[aria-haspopup='menu']")
+    def toggle_reaction(self, index: int, reaction: str):
+        if reaction not in {"up", "down"}:
+            raise ValueError(f"Unsupported property reaction: {reaction}")
+        card = self.property_cards.nth(index)
+        expect(card).to_be_visible()
+        button = card.locator(f"svg.lucide-thumbs-{reaction}").locator("xpath=..")
+        expect(button).to_be_visible()
+        address = card.evaluate(
+            "element => element.querySelector('a[aria-label^=\"Open property details for\"]')?.getAttribute('aria-label')"
+        )
+        address = str(address or "").replace("Open property details for ", "", 1)
+        expect(button).to_be_enabled()
+        was_selected = "bg-kose_teal" in (button.get_attribute("class") or "")
+        button.click()
+        if was_selected:
+            expect(button).not_to_have_class(re.compile(r".*bg-kose_teal.*"))
+        else:
+            expect(button).to_have_class(re.compile(r".*bg-kose_teal.*"))
+        return {"address": address, "reaction": reaction, "was_selected": was_selected}
 
-        self.my_profile_item = page.get_by_role("menuitem", name="My Profile")
-        self.liked_listings_link = page.get_by_role("link", name="Liked Listings", exact=True)
-        self.disliked_listings_link = page.get_by_role("link", name="Disliked Listings")
-
-    def open_recommended_listings(self):
-        expect(self.recommended_list_link).to_be_visible(timeout=10000)
-        self.recommended_list_link.click()
-        self.page.wait_for_selector("div.relative img[alt^='Image of']", timeout=20000)
-
-    def like_first_property(self):
-        expect(self.first_like_button).to_be_visible(timeout=20000)
-        self.first_like_button.click()
-        self.page.wait_for_timeout(1000)
-
-    def like_second_property(self):
-        expect(self.second_like_button).to_be_visible(timeout=20000)
-        self.second_like_button.click()
-        self.page.wait_for_timeout(1000)
-
-    def dislike_third_property(self):
-        expect(self.third_dislike_button).to_be_visible(timeout=20000)
-        self.third_dislike_button.click()
-        self.page.wait_for_timeout(1000)
-
-    def open_profile(self):
-        expect(self.profile_logo).to_be_visible(timeout=10000)
-        self.profile_logo.click()
-        expect(self.my_profile_item).to_be_visible(timeout=10000)
-        self.my_profile_item.click()
+    def restore_reaction(self, state: dict):
+        address = str(state["address"] or "")
+        if not address:
+            raise AssertionError("Could not identify the listing to restore its reaction")
+        self.open_property_search()
+        card = self.property_cards.filter(has_text=address.split(",")[0]).first
+        expect(card).to_be_visible()
+        button = card.locator(f"svg.lucide-thumbs-{state['reaction']}").locator("xpath=..")
+        is_selected = "bg-kose_teal" in (button.get_attribute("class") or "")
+        if is_selected != state["was_selected"]:
+            button.click()
+            if state["was_selected"]:
+                expect(button).to_have_class(re.compile(r".*bg-kose_teal.*"))
+            else:
+                expect(button).not_to_have_class(re.compile(r".*bg-kose_teal.*"))
 
     def open_liked_listings(self):
-        expect(self.liked_listings_link).to_be_visible(timeout=10000)
-        self.liked_listings_link.click()
-        expect(self.page.locator(".property-card").first).to_be_visible(timeout=10000)
+        self.page.goto(f"{self.base_url}/profile/liked-listings")
+        expect(self.page).to_have_url(re.compile(r"/profile/liked-listings(?:[/?#]|$)"))
+        expect(self.page.get_by_role("heading", name="Liked Listings", exact=True)).to_be_visible()
 
     def open_disliked_listings(self):
-        expect(self.disliked_listings_link).to_be_visible(timeout=10000)
-        self.disliked_listings_link.click()
-        expect(self.page.locator(".property-card").first).to_be_visible(timeout=10000)
+        self.page.goto(f"{self.base_url}/profile/disliked-listings")
+        expect(self.page).to_have_url(re.compile(r"/profile/disliked-listings(?:[/?#]|$)"))
+        expect(self.page.get_by_role("heading", name="Disliked Listings", exact=True)).to_be_visible()

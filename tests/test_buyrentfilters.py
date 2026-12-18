@@ -1,61 +1,42 @@
+import re
+
 import pytest
-from playwright.sync_api import Page, expect
-from pages.koseapp_buyrentfilters_page import BuyRentFilters
-from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
+from playwright.sync_api import expect
+
+
+def home_count(heading) -> int:
+    match = re.search(r"([\d,]+)\s+Homes?", heading.inner_text(), re.I)
+    assert match, f"Could not read the property count from: {heading.inner_text()!r}"
+    return int(match.group(1).replace(",", ""))
 
 
 @pytest.mark.parametrize("search_type", ["Buy", "Rent"])
-def test_filter_properties(logged_in_page, search_type):
+def test_filter_properties(logged_in_page, base_url, search_type):
     page = logged_in_page
-    filters_page = BuyRentFilters(page)
+    page.goto(f"{base_url.rstrip('/')}/propertysearch?type={search_type}", wait_until="domcontentloaded")
 
-    # --- Test data ---
-    test_data = {
-        "location_search": "Dallas",
-        "location_option": "Dallas, TX, USA",
-        "home_type": "Condos",
-        "bedrooms": 3,
-        "bathrooms": 2,
-        "status": "Contract",
-        "sqft_min": "2000",
-        "sqft_max": "4000",
-        "year_built_min": "1990",
-        "year_built_max": "2024",
-        "parking": 2,
-        "stories": 2,
-        "amenities": ["Pool", "Gym"],
-    }
+    heading = page.get_by_role("heading", name=re.compile(r"[\d,]+\s+Homes? Near", re.I)).first
+    expect(heading).to_be_visible(timeout=45000)
+    before_text = heading.inner_text()
+    before_count = home_count(heading)
 
-    # --- Step 1: Navigate to property search ---
-    page.goto(f"https://dev.koseapp.com/propertysearch?type={search_type}")
-    page.wait_for_load_state("networkidle")
+    property_type_button = page.get_by_role("button", name="Property Type", exact=True)
+    expect(property_type_button).to_be_visible()
+    property_type_button.click()
 
-    # --- Step 2 to End remain same ---
-    filters_page.enter_location(test_data["location_search"], test_data["location_option"])
-    filters_page.open_more_filters()
-    filters_page.select_home_type(test_data["home_type"])
-    filters_page.select_bedrooms(test_data["bedrooms"])
-    filters_page.select_bathrooms(test_data["bathrooms"])
-    filters_page.select_status(test_data["status"])
-    filters_page.open_show_more_filters()
-    filters_page.enter_square_footage(test_data["sqft_min"], test_data["sqft_max"])
-    filters_page.enter_year_built(test_data["year_built_min"], test_data["year_built_max"])
-    filters_page.select_parking(test_data["parking"])
-    filters_page.select_stories(test_data["stories"])
+    condo_option = page.get_by_text("Condos", exact=True).last
+    expect(condo_option).to_be_visible()
+    condo_option.click()
+    apply_button = page.get_by_role("button", name="Apply", exact=True).first
+    expect(apply_button).to_be_visible()
+    apply_button.click()
 
-    for amenity in test_data["amenities"]:
-        filters_page.toggle_amenity(amenity)
-
-    filters_page.apply_filters()
-
-    prop_card = page.locator("div.property-card").first
-    no_results = page.locator("text='No results'").first
-
-    try:
-        prop_card.wait_for(state="visible", timeout=15000)
-        print("✅ Properties loaded with applied filters")
-    except PlaywrightTimeoutError:
-        if no_results.is_visible():
-            print("No results found ❌")
-        else:
-            print("Locator not found or page still loading")
+    condo_chip = page.get_by_role("button", name=re.compile(r"Condos", re.I)).first
+    expect(condo_chip).to_be_visible()
+    expect(heading).not_to_have_text(before_text, timeout=45000)
+    after_count = home_count(heading)
+    assert after_count < before_count, (
+        f"Selecting Condos should narrow {search_type} results; "
+        f"count changed from {before_count} to {after_count}"
+    )
+    expect(page.locator('a[aria-label^="Open property details for"]').first).to_be_visible()

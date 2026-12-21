@@ -1,7 +1,7 @@
 import re
 import pytest
 from playwright.sync_api import Page, expect
-from config import DEV_URL, TEST_URL, EMAIL, PASSWORD
+from config import TEST_URL, EMAIL, PASSWORD
 
 
 @pytest.fixture(scope="session")
@@ -12,8 +12,7 @@ def base_url():
 @pytest.fixture(autouse=True)
 def allow_app_geolocation(context):
     context.set_geolocation({"latitude": 32.7767, "longitude": -96.7970})
-    for app_url in (TEST_URL, DEV_URL):
-        context.grant_permissions(["geolocation"], origin=app_url.rstrip("/"))
+    context.grant_permissions(["geolocation"])
 
 
 @pytest.fixture

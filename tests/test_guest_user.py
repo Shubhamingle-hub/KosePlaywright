@@ -27,14 +27,12 @@ def guest_user_page(page: Page):
 
 
 def test_guest_user_home_page_journey(guest_user_page):
-    """
-    Complete guest user journey on home page including:
-    - Verify recommended section
-    - Verify like section
-    - Scroll and view calculations
-    - Click various section buttons (For Buyers, For Sellers, For Agents, For Vendors)
-    - Test download buttons (Google Play, App Store)
-    - Test other CTAs (Start Closing Today, Join as Partner Agent)
+    """Scenario: A guest explores the homepage and its main calls to action.
+
+    Given the homepage is open without signing in
+    When the guest views recommended/liked content and savings sections, and
+    follows buyer, seller, agent, vendor, app-download, and partner links
+    Then each journey returns to the homepage and the expected sections are checked
     """
     print("\n" + "="*80)
     print("[TEST] Starting guest user home page journey test")
@@ -128,7 +126,12 @@ def test_guest_user_home_page_journey(guest_user_page):
 
 
 def test_guest_user_recommended_section_only(guest_user_page):
-    """Quick test to verify only the recommended section is loaded"""
+    """Scenario: Recommended listings are available to a guest.
+
+    Given the homepage is open without signing in
+    When the guest waits for the homepage content to load
+    Then the recommended section helper verifies its listings
+    """
     print("\n" + "="*80)
     print("[TEST] Starting quick recommended section test for guest user")
     print("="*80)

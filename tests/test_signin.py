@@ -5,6 +5,12 @@ from config import EMAIL, PASSWORD
 
 
 def test_signin_flow(page: Page):
+    """Scenario: A valid account can sign in.
+
+    Given the user is on the sign-in page
+    When valid credentials are submitted
+    Then the main navigation and account profile are visible
+    """
     login_page = LoginPage(page)
     login_page.goto()
     login_page.login(EMAIL, PASSWORD)
@@ -20,6 +26,12 @@ def test_signin_flow(page: Page):
 
 
 def test_signin_rejects_invalid_password(page: Page):
+    """Scenario: An invalid password is rejected.
+
+    Given the user is on the sign-in page
+    When the correct email and an incorrect password are submitted
+    Then an authentication error appears and the user remains on sign-in
+    """
     login_page = LoginPage(page)
     login_page.goto()
     login_page.enter_email(EMAIL)

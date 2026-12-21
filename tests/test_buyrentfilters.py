@@ -12,6 +12,12 @@ def home_count(heading) -> int:
 
 @pytest.mark.parametrize("search_type", ["Buy", "Rent"])
 def test_filter_properties(logged_in_page, base_url, search_type):
+    """Scenario: Filtering Buy or Rent listings to Condos narrows results.
+
+    Given the user is signed in and listings are available for the selected mode
+    When the user selects Condos and applies the property-type filter
+    Then the Condos filter is shown, the result count decreases, and a listing remains
+    """
     page = logged_in_page
     page.goto(f"{base_url.rstrip('/')}/propertysearch?type={search_type}", wait_until="domcontentloaded")
 
@@ -40,3 +46,32 @@ def test_filter_properties(logged_in_page, base_url, search_type):
         f"count changed from {before_count} to {after_count}"
     )
     expect(page.locator('a[aria-label^="Open property details for"]').first).to_be_visible()
+
+
+def test_price_filter_with_no_matching_results(page, base_url):
+    """Scenario: A price ceiling below all listings produces an empty state.
+
+    Given Buy listings are initially available
+    When the user applies a maximum price of one dollar
+    Then the app shows its no-properties state and removes all property cards
+    """
+    page.goto(
+        f"{base_url.rstrip('/')}/propertysearch?type=Buy",
+        wait_until="domcontentloaded",
+    )
+    property_cards = page.locator('a[aria-label^="Open property details for"]')
+    expect(property_cards.first).to_be_visible(timeout=60000)
+
+    price_button = page.get_by_role("button", name="Price", exact=True)
+    expect(price_button).to_be_visible()
+    price_button.click()
+
+    page.get_by_placeholder("Max Price").fill("1")
+    page.get_by_role("button", name="Apply", exact=True).click()
+
+    expect(page).to_have_url(re.compile(r"maxPrice=1"), timeout=30000)
+    empty_results_heading = page.get_by_role(
+        "heading", name="No properties found", exact=True
+    )
+    expect(empty_results_heading).to_be_visible(timeout=45000)
+    expect(property_cards).to_have_count(0)

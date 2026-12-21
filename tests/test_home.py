@@ -1,6 +1,13 @@
 from pages.koseapp_home_page import HomePage
 
 def test_homepage_after_login(logged_in_page):
+    """Scenario: An authenticated user can explore homepage navigation.
+
+    Given the user is signed in on the homepage
+    When the footer and Buy, Rent, Home Loans, Sell, Mortgage, Agents,
+    and Why KoseApp navigation are exercised
+    Then the corresponding page-object checks and navigation flows complete
+    """
     print("[TEST] Starting homepage flow")
 
     #  Reuse the logged-in page and load HomePage object

@@ -5,7 +5,12 @@ from pages.koseapp_homeloans_page import HomeLoansPage
 
 
 def test_home_loan(logged_in_page, base_url):
-    """End-to-end test: login and home loan view."""
+    """Scenario: An authenticated user opens the home-loan experience.
+
+    Given the user is signed in
+    When the home-loan page object explores the loan flow
+    Then the page-object checks for that experience are performed
+    """
     homeloans_page = HomeLoansPage(logged_in_page, base_url)
 
 

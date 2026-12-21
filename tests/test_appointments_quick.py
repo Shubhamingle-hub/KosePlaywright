@@ -4,6 +4,12 @@ from config import TEST_URL, EMAIL, PASSWORD
 
 
 def test_appointments_quick(page):
+    """Diagnostic flow for login and appointment navigation.
+
+    Opens the configured site, signs in, and attempts to open My Appointments.
+    It prints status counts from the page but currently does not assert those
+    counts, so it is exploratory rather than a strict regression check.
+    """
     page.set_viewport_size({"width": 1400, "height": 900})
     page.goto(TEST_URL)
 

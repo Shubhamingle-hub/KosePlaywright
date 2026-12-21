@@ -1,6 +1,12 @@
 from pages.koseapp_likedislike_property_page import LikedislikePropertyPage
 
 def test_like_dislike_properties(logged_in_page, base_url):
+    """Scenario: Listing reactions appear in their matching saved lists.
+
+    Given the user is signed in and property listings are available
+    When two listings are liked and one is disliked
+    Then the liked/disliked views are opened and all changed reactions are restored
+    """
     page = logged_in_page
     likedislike_page = LikedislikePropertyPage(page, base_url)
 

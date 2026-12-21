@@ -6,6 +6,13 @@ from playwright.sync_api import expect
 
 
 def test_property_card_click_scenarios(page):
+    """Scenario: Property cards and listing views support key navigation flows.
+
+    Given the homepage is open and the user signs in if prompted
+    When liked/recommended sections, Buy/Rent routes, listing views, and a
+    property-details card are explored
+    Then the available detail links and nearby/recommended sections are checked
+    """
     page.set_viewport_size({"width": 1500, "height": 900})
     page.goto(TEST_URL)
     page.wait_for_load_state("domcontentloaded")

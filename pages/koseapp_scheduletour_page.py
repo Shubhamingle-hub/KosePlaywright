@@ -57,14 +57,37 @@ class KoseappScheduleTourPage:
         self.page.wait_for_timeout(1500)
 
     def select_date_and_time(self, date, time):
-        schedule_control = self.page.get_by_text(
-            re.compile(r"schedule.*tour|select.*time|select.*date", re.I)
-        ).first
-        if schedule_control.count() == 0:
-            print("Schedule-tour controls are not available on this property")
-            return
-        schedule_control.scroll_into_view_if_needed()
-        schedule_control.click(force=True)
+        try:
+            requested_date = datetime.strptime(date, "%a %d %b %Y")
+        except (TypeError, ValueError):
+            raise ValueError("date must use the format 'Mon 21 Dec 2026'") from None
+
+        try:
+            requested_time = datetime.strptime(time, "%I:%M %p")
+        except (TypeError, ValueError):
+            raise ValueError("time must use the format '09:00 AM'") from None
+
+        if requested_date.date() < datetime.now().date():
+            raise ValueError("date must not be in the past")
+
+        date_name = re.compile(
+            rf"^{re.escape(requested_date.strftime('%b'))}\s+"
+            rf"0?{requested_date.day}\s+{re.escape(requested_date.strftime('%a'))}$",
+            re.I,
+        )
+        date_button = self.page.get_by_role("button", name=date_name)
+        expect(date_button).to_be_visible(timeout=30000)
+        date_button.click()
+
+        slot_trigger = self.page.get_by_text("Select a time slot", exact=True)
+        expect(slot_trigger).to_be_visible(timeout=15000)
+        slot_trigger.click()
+
+        time_text = (
+            f"{int(requested_time.strftime('%I'))}:"
+            f"{requested_time.strftime('%M')} {requested_time.strftime('%p')}"
+        )
+        self.select_time_slot(time_text)
 
     def select_time_slot(self, time: str):
         print(f"Selecting time slot (preferred): {time}")
@@ -97,13 +120,23 @@ class KoseappScheduleTourPage:
         raise AssertionError("No valid time slot buttons found on this property")
 
     def choose_tour_type(self, tour_type: str = "In-Person"):
-        """Choose a tour type dynamically."""
-        tour_type_option = self.page.locator("label").filter(has_text=tour_type)
-        if tour_type_option.count() == 0:
-            print("Tour-type controls are not available")
-            return
+        """Choose one of the tour types supported by the scheduling form."""
+        tour_type_values = {"In-Person": "offline", "Video Chat": "online"}
+        if tour_type not in tour_type_values:
+            raise ValueError(
+                f"Unsupported tour type {tour_type!r}; choose one of {sorted(tour_type_values)}"
+            )
+
+        tour_type_option = self.page.locator("label").filter(
+            has_text=re.compile(rf"^{re.escape(tour_type)}$")
+        )
         expect(tour_type_option).to_be_visible(timeout=30000)
         tour_type_option.click(force=True)
+        expect(
+            self.page.locator(
+                f'input[name="tourType"][value="{tour_type_values[tour_type]}"]'
+            )
+        ).to_be_checked()
 
     def confirm_schedule(self, success_message: str = "Tour scheduled successfully"):
         """Confirm the tour schedule and verify success message."""

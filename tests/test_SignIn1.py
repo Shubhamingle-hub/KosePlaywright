@@ -4,6 +4,11 @@ from config import TEST_URL, EMAIL, PASSWORD
 
 
 def test_example(page: Page) -> None:
+    """Legacy sign-in smoke flow.
+
+    Opens the configured sign-in page, fills the configured account credentials,
+    and submits them. This test currently does not assert that login succeeded.
+    """
     page.goto(TEST_URL.rstrip("/") + "/signin")
     page.wait_for_load_state("domcontentloaded")
 

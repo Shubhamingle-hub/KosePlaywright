@@ -1,5 +1,6 @@
 import re
 
+import pytest
 from playwright.sync_api import expect
 from pages.koseapp_appointments_page import AppointmentsPage
 
@@ -15,6 +16,23 @@ def test_appointments_redirects_unauthenticated_user(page, base_url):
         f"{base_url.rstrip('/')}/profile/appointments",
         wait_until="domcontentloaded",
     )
+
+    expect(page).to_have_url(re.compile(r"/signin(?:[/?#]|$)"), timeout=30000)
+    expect(page.get_by_role("heading", name="Welcome Back")).to_be_visible(timeout=30000)
+
+
+@pytest.mark.parametrize(
+    "route",
+    ["/profile/liked-listings", "/profile/disliked-listings"],
+)
+def test_saved_listing_pages_redirect_unauthenticated_user(page, base_url, route):
+    """Scenario: Guests cannot open saved-list pages directly.
+
+    Given there is no authenticated browser session
+    When the user opens a liked- or disliked-listings URL
+    Then the app redirects the guest to the sign-in page
+    """
+    page.goto(f"{base_url.rstrip('/')}{route}", wait_until="domcontentloaded")
 
     expect(page).to_have_url(re.compile(r"/signin(?:[/?#]|$)"), timeout=30000)
     expect(page.get_by_role("heading", name="Welcome Back")).to_be_visible(timeout=30000)

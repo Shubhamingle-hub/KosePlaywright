@@ -1,9 +1,14 @@
+import os
 from datetime import datetime
 
 import pytest
 from pages.koseapp_scheduletour_page import KoseappScheduleTourPage
 
 
+@pytest.mark.skipif(
+    os.getenv("KOSEAPP_ALLOW_TOUR_SUBMISSION") != "1",
+    reason="Submits a real tour request; enable only with disposable test data",
+)
 def test_schedule_tour(logged_in_page, base_url):
     """Scenario: A signed-in user schedules a property tour.
 
@@ -33,8 +38,10 @@ def test_schedule_tour(logged_in_page, base_url):
 @pytest.mark.parametrize(
     ("date", "time", "error"),
     [
+        (None, "09:00 AM", "date must"),
         ("", "09:00 AM", "date must"),
         ("not-a-date", "09:00 AM", "date must"),
+        ("Mon 31 Feb 2026", "09:00 AM", "date must"),
         ("Mon 20 Dec 2021", "09:00 AM", "past"),
     ],
 )
@@ -51,17 +58,21 @@ def test_invalid_tour_date_is_rejected(page, base_url, date, time, error):
         tour_page.select_date_and_time(date, time)
 
 
-def test_invalid_tour_time_is_rejected(page, base_url):
+@pytest.mark.parametrize(
+    "time",
+    ["", "25:90 PM", "13:00 PM", "09:60 AM", "09:00"],
+)
+def test_invalid_tour_time_is_rejected(page, base_url, time):
     """Scenario: A malformed tour time is rejected before the form is used.
 
-    Given the current date and a time that is not valid 12-hour clock input
+    Given the current date and a missing or invalid 12-hour clock value
     When the page object validates the date/time request
     Then it raises ValueError without submitting a tour request
     """
     tour_page = KoseappScheduleTourPage(page, base_url)
 
     with pytest.raises(ValueError, match="time must"):
-        tour_page.select_date_and_time(datetime.now().strftime("%a %d %b %Y"), "25:90 PM")
+        tour_page.select_date_and_time(datetime.now().strftime("%a %d %b %Y"), time)
 
 
 @pytest.mark.parametrize("tour_type", ["", "Drive-By", "Virtual"])

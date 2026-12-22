@@ -92,6 +92,39 @@ def test_empty_location_search_keeps_current_results(page, base_url):
     expect(heading).to_have_text(initial_heading)
 
 
+def test_buy_search_selects_location_autocomplete(page, base_url):
+    """Scenario: Selecting a Buy-search location suggestion loads that location.
+
+    Given the Buy search page is open
+    When the user enters Dallas and selects its autocomplete suggestion
+    Then the search reflects Dallas and property results are visible
+    """
+    page.goto(
+        f"{base_url.rstrip('/')}/propertysearch?type=Buy",
+        wait_until="domcontentloaded",
+    )
+    search_input = page.locator('input[aria-autocomplete="list"]:visible').first
+    expect(search_input).to_be_visible(timeout=15000)
+    search_input.fill("Dallas")
+
+    suggestion = page.get_by_role("option").filter(
+        has_text=re.compile(r"Dallas", re.I)
+    ).first
+    expect(suggestion).to_be_visible(timeout=15000)
+    suggestion.click()
+
+    expect(page).to_have_url(
+        re.compile(r"(address|location)=.*Dallas", re.I),
+        timeout=45000,
+    )
+    results_heading = page.get_by_role(
+        "heading", name=re.compile(r"[\d,]+\s+Homes? Near", re.I)
+    ).first
+    expect(results_heading).to_be_visible(timeout=45000)
+    expect(results_heading).to_contain_text(re.compile("Dallas", re.I))
+    expect(page.locator('a[aria-label^="Open property details for"]').first).to_be_visible()
+
+
 def test_invalid_location_search_does_not_replace_current_results(page, base_url):
     """Scenario: An invalid location does not replace the current search.
 
